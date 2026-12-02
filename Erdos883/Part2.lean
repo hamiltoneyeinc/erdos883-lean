@@ -365,6 +365,8 @@ lemma sum_inv_pred_mul_sqrt_le {a b : ℕ} (ha : 2 ≤ a) :
           | succ k hk ih =>
             rw [Finset.sum_Icc_succ_top (by omega : a ≤ k + 1), ih]
             push_cast
+            have hsub : (k : ℝ) + 1 - 1 = (k : ℝ) := by ring
+            rw [hsub]
             ring
       _ ≤ 3 / Real.sqrt ((a : ℝ) - 1) := by
           have : 0 ≤ 3 / Real.sqrt (b : ℝ) := by positivity
