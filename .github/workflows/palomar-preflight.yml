@@ -1,6 +1,9 @@
 name: Palomar mechanical preflight
 
 on:
+  push:
+    branches:
+      - palomar-v4.37.1
   workflow_dispatch:
 
 permissions:
