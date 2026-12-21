@@ -1,5 +1,9 @@
-import Erdos883.AnalyticTailWeights
-import Erdos883.AnalyticTailGrid
+module
+
+public import Erdos883.AnalyticTailWeights
+public import Erdos883.AnalyticTailGrid
+
+public section
 
 /-! The even-connector count stays below its index through the cutoff 9/10.
 The all-connector count supplies the complementary bound on missing evens. -/

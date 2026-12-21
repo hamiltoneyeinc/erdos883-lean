@@ -1,4 +1,8 @@
-import Erdos883.AnalyticMidCount
+module
+
+public import Erdos883.AnalyticMidCount
+
+@[expose] public section
 
 namespace Erdos883.AnalyticMid
 open Finset

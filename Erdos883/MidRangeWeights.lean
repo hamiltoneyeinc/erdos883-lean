@@ -1,5 +1,9 @@
-import Erdos883.PeriodBound
-import Erdos883.OrderedHall
+module
+
+public import Erdos883.PeriodBound
+public import Erdos883.OrderedHall
+
+@[expose] public section
 
 namespace Erdos883.MidRange
 open Finset
@@ -83,7 +87,7 @@ theorem every_spec {p : ℕ → Bool} {n : ℕ} (h : every p n = true) :
 
 /-- Each 20-bit entry stores four times a lower bound for 100000α, plus the
 number of large prime divisors. Each word covers 32 successive odd integers. -/
-private def word : ℕ → ℕ
+def word : ℕ → ℕ
   | 0 => 0x37cd8600095ff1d3d5114705c5fbe93cd2d53b485f7d5341545f4795f2853c1885edfd42f6c3b2f85e4d95e0e5411a84e2005d0a937cd85bf995b3c5341545a24c58c74411a853b484e200411a861a80
   | 1 => 0x60e014e2003f70558c744e33d3c1884a6ed60c6d3f3fd60be560b9d2ca4860b0960ab93b2f860a0d499493ede54d4406088d3eb4548fd160739411a8606394c1883415460481603dd3e07160279481d8
   | 2 => 0x6123937cd852f114be6140005611c5611ad3ff6942f6c6115d3d5115a24c611092f590610c94fbfd3fd45610694b7113cd2d6100160fdd37cd84b3ed51f303fa8d60f1960eed341544ed6160e613f851
@@ -188,7 +192,7 @@ theorem entry_spec {i : ℕ} (hi : i < 2500) :
   rw [← rationalAlpha_eq]
   exact_mod_cast h.2
 
-private def penalty (x i : ℕ) :=
+def penalty (x i : ℕ) :=
   3551*(1+2*(entry i % 4))*50*100000 / (1001*33*x) + 1
 
 def scaled (x i : ℕ) := entry i / 4 - penalty x i

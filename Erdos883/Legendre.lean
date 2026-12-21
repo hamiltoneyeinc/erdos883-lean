@@ -1,11 +1,15 @@
-import Erdos883.Defs
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.Data.Nat.Totient
-import Mathlib.Tactic
+module
+
+public import Erdos883.Defs
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # Erdős Problem 883 — Legendre Inclusion-Exclusion, Periodicity, Quadratic-Bonferroni & Rankin
@@ -269,14 +273,24 @@ lemma prod_one_sub_inv_nonneg {S : Finset ℕ} (hS : ∀ p ∈ S, Nat.Prime p) :
 
 lemma prod_one_sub_inv_le_one {S : Finset ℕ} (hS : ∀ p ∈ S, Nat.Prime p) :
     ∏ p ∈ S, (1 - 1 / (p : ℝ)) ≤ 1 := by
-  apply Finset.prod_le_one
-  · intro p hp
-    have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast (hS p hp).one_lt.le
-    rw [sub_nonneg, div_le_one (by positivity)]; exact hp1
-  · intro p hp
-    have hpos : (0 : ℝ) < 1 / (p : ℝ) := by
-      have := (hS p hp).pos; positivity
-    linarith
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha]
+    have ha_prime := hS a (Finset.mem_insert_self a s)
+    have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast ha_prime.one_lt.le
+    have ha_nonneg : (0 : ℝ) ≤ 1 - 1 / (a : ℝ) := by
+      rw [sub_nonneg, div_le_one (by positivity)]; exact ha1
+    have ha_le1 : 1 - 1 / (a : ℝ) ≤ 1 := by
+      have hpos : (0 : ℝ) < 1 / (a : ℝ) := by
+        have := ha_prime.pos; positivity
+      linarith
+    have hs_nonneg : 0 ≤ ∏ p ∈ s, (1 - 1 / (p : ℝ)) :=
+      prod_one_sub_inv_nonneg fun p hp => hS p (Finset.mem_insert_of_mem hp)
+    have hs_le1 : ∏ p ∈ s, (1 - 1 / (p : ℝ)) ≤ 1 :=
+      ih fun p hp => hS p (Finset.mem_insert_of_mem hp)
+    nlinarith
 
 lemma prod_one_sub_inv_union_ge {S₁ S₂ : Finset ℕ}
     (hS₁ : ∀ p ∈ S₁, Nat.Prime p) (hS₂ : ∀ p ∈ S₂, Nat.Prime p) :

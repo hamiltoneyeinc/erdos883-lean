@@ -1,4 +1,8 @@
-import Erdos883.AnalyticMidChecks
+module
+
+public import Erdos883.AnalyticMidChecks
+
+public section
 
 namespace Erdos883
 namespace AnalyticMid

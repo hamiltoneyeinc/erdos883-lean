@@ -1,16 +1,20 @@
-import Erdos883.AnalyticMidDivisors
+module
+
+public import Erdos883.AnalyticMidDivisors
+
+@[expose] public section
 
 namespace Erdos883.AnalyticMid
 open Finset
 
 /-- Find a candidate prime prefix. Its weight is checked again by the caller. -/
-private def search (test : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ
+def search (test : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ
   | 0, _, b => b
   | k+1, a, b =>
     let m := (a+b)/2
     if test m then search test k a m else search test k (m+1) b
 
-private def candidate (lo hi u : ℕ) (S : Finset ℕ) : ℕ :=
+def candidate (lo hi u : ℕ) (S : Finset ℕ) : ℕ :=
   let t := (u : ℚ)/1000
   if survival S ≤ t then 22 else search (fun j => decide (t < cutWeight lo hi S j)) 5 0 22
 

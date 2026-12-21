@@ -1,4 +1,8 @@
-import Erdos883.Legendre
+module
+
+public import Erdos883.Legendre
+
+@[expose] public section
 
 /-!
 # Erdős Problem 883 — Exact Period Discrepancy on `P = 30030` and All Subsets of `Q5 = {3,5,7,11,13}`

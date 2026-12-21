@@ -1,4 +1,8 @@
-import Erdos883.OrderedHall
+module
+
+public import Erdos883.OrderedHall
+
+public section
 
 /-! Finite exact-rank certificates for the odd cycles up to 255. -/
 

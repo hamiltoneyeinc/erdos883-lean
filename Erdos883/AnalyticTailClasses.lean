@@ -1,4 +1,8 @@
-import Erdos883.AnalyticTailEuler
+module
+
+public import Erdos883.AnalyticTailEuler
+
+@[expose] public section
 
 /-! Separate odd integers by their exact pattern of prime divisors in Q5.
 In the moment expansion, the empty set and the singleton {17} use the period

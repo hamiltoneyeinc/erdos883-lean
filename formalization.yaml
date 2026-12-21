@@ -1,0 +1,105 @@
+version: v0.4
+project:
+  name: 'Erdős Problem #883 (JSP-000734): Odd Cycles and Complete Tripartite Subgraphs in Dense Coprime Graphs'
+  description: >-
+    Unconditional Lean 4 stock-Mathlib formalization of both Part (i) and Part (ii)
+    of Erdős Problem #883 (JSP-000734), matching FormalConjectures/ErdosProblems/883.lean
+    verbatim on Erdos883.erdos_883.parts.i and Erdos883.erdos_883.parts.ii.
+    Formalizes Cecil Jentges's ordered-weight certificate proof of Part (i) (all n)
+    and Gábor N. Sárközy's 1999 Discrete Mathematics theorem for Part (ii).
+  authors:
+  - Christopher Hamilton
+  license: Apache-2.0
+  responsible_maintainers:
+  - Christopher Hamilton
+classification:
+  arxiv:
+  - math.NT
+  - math.CO
+  msc2020:
+  - '11B75'
+  - '05C35'
+  - '68V20'
+sources:
+- title: 'On cycles in the coprime graph of integers'
+  authors:
+  - Paul Erdős
+  - Gábor N. Sárközy
+  type: paper
+  relationship: background
+  id: https://doi.org/10.37236/1323
+  location: 'Electronic Journal of Combinatorics 4 (1997), Research Paper 8'
+  note: Original formulation of Erdős Problem #883.
+- title: 'Ordered-weight certificates for odd cycles in dense coprime graphs: A computer-assisted argument for Erdős Problem 883(i)'
+  authors:
+  - Cecil Jentges
+  type: preprint
+  relationship: formalizes
+  id: https://github.com/wizardscurtain/erdos-883-ordered-weight-proof/blob/b5738d8944340f0ac9434f70f689316b18497026/paper/Manuscript.pdf
+  location: 'Version 1.1 (12 October 2026 UTC), Theorem 1.1 (JSP PR #5021)'
+  note: Mathematical solution of Part (i) adapted to a pure-kernel Lean 4 proof.
+- title: 'Complete tripartite subgraphs in the coprime graph of integers'
+  authors:
+  - Gábor N. Sárközy
+  type: paper
+  relationship: formalizes
+  id: https://doi.org/10.1016/S0012-365X(98)00359-8
+  location: 'Discrete Mathematics 202 (1999), 227-238'
+  note: Mathematical solution of Part (ii).
+- title: 'FormalConjectures/ErdosProblems/883.lean'
+  authors:
+  - The Formal Conjectures Authors
+  type: web
+  relationship: formalizes
+  id: https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/883.lean
+  location: https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/883.lean
+  license: Apache-2.0
+  note: Target Lean statement matched verbatim.
+status:
+  scope: >-
+    Complete unconditional proof of Erdos883.erdos_883.parts.i and
+    Erdos883.erdos_883.parts.ii using only standard axioms [propext, Classical.choice, Quot.sound].
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude
+    - Codex
+    - Gemini
+    framework: Trio-Harness
+    tool_setup: >-
+      Pure-kernel Lean 4.37.1 formalization verified locally via lake build,
+      Audit.lean, leanchecker, lake comparator (compare_statements + check_axioms
+      + Lean default kernel), con-ron --compare --verified (22,130 declarations),
+      and Palomar source_requirements.py / submission_contract.py.
+fidelity:
+  divergences: []
+review:
+  status: >-
+    Verified locally on isolated branch palomar-v4.37.1 (Lean v4.37.1, Mathlib
+    v4.37.1): lake build (6775 jobs), leanchecker, lake comparator accepted,
+    and con-ron --compare --verified passed on both Erdos883.erdos_883.parts.i
+    and Erdos883.erdos_883.parts.ii; main priority commit
+    7309ba560c2096927bc793d872201b6924f1f811 untouched.
+  reviewers:
+  - Christopher Hamilton
+alignment:
+  namespace: Erdos883
+  statements:
+  - source: 'FormalConjectures/ErdosProblems/883.lean (Part i)'
+    lean: Erdos883.erdos_883.parts.i
+    module: Solution
+    status: proved
+  - source: 'FormalConjectures/ErdosProblems/883.lean (Part ii)'
+    lean: Erdos883.erdos_883.parts.ii
+    module: Solution
+    status: proved
+acknowledgements: >-
+  Mathematical credit belongs to Paul Erdős, Gábor N. Sárközy, and Cecil Jentges.
+  Statement from Google DeepMind Formal Conjectures.

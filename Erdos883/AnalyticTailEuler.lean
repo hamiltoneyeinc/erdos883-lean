@@ -1,4 +1,8 @@
-import Erdos883.AnalyticTailMoment
+module
+
+public import Erdos883.AnalyticTailMoment
+
+@[expose] public section
 
 /-! Cross-multiplication checks the finite Euler products using natural numbers.
 Bernoulli's inequality and the reciprocal-square sum bound control the tail. -/
@@ -87,9 +91,21 @@ private theorem euler_bound {s a M n C : ℕ} (hM : 2 ≤ M) (hMn : M ≤ n)
       rw [← mul_sum,div_eq_mul_inv]
       simpa only [one_div] using mul_le_mul_of_nonneg_left (sum_inv_sq_le (b := n) hM) (Nat.cast_nonneg (α := ℝ) C)
   have hprod : ∏ p ∈ P \ H, (1+g p) ≤ Real.exp ((C:ℝ)/(M-1:ℕ)) := calc
-    _ ≤ ∏ p ∈ P \ H, Real.exp (g p) := prod_le_prod
-      (fun p hp => by have := hg p (mem_sdiff.mp hp).1; linarith)
-      (fun p _ => by linarith [Real.add_one_le_exp (g p)])
+    _ ≤ ∏ p ∈ P \ H, Real.exp (g p) := by
+      have hmono : ∀ s : Finset ℕ, (∀ p ∈ s, 0 ≤ g p) →
+          ∏ p ∈ s, (1 + g p) ≤ ∏ p ∈ s, Real.exp (g p) := by
+        intro s
+        induction s using Finset.induction_on with
+        | empty => intro _; simp
+        | insert a t ha ih =>
+          intro hgt
+          rw [prod_insert ha, prod_insert ha]
+          have hga : 0 ≤ g a := hgt a (mem_insert_self a t)
+          have ha_le : 1 + g a ≤ Real.exp (g a) := by linarith [Real.add_one_le_exp (g a)]
+          have ht_nonneg : 0 ≤ ∏ p ∈ t, (1 + g p) :=
+            prod_nonneg fun p hp => by have := hgt p (mem_insert_of_mem hp); linarith
+          exact mul_le_mul ha_le (ih fun p hp => hgt p (mem_insert_of_mem hp)) ht_nonneg (by linarith)
+      exact hmono (P \ H) (fun p hp => hg p (mem_sdiff.mp hp).1)
     _ ≤ _ := by rw [← Real.exp_sum]; exact Real.exp_le_exp.mpr hsum
   change ∏ p ∈ P, (1+g p) ≤ _
   rw [← prod_sdiff hHP,mul_comm]

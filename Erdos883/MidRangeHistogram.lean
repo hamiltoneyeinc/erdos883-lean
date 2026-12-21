@@ -1,9 +1,13 @@
-import Erdos883.OrderedHall
+module
+
+public import Erdos883.OrderedHall
+
+@[expose] public section
 
 namespace Erdos883.MidRange
 open Finset
 
-private def sumFrom (f : ℕ → ℕ) (s : ℕ) : ℕ → ℕ
+def sumFrom (f : ℕ → ℕ) (s : ℕ) : ℕ → ℕ
   | 0 => 0
   | k+1 => sumFrom f s k + f (s+k)
 
@@ -13,7 +17,7 @@ private theorem sumFrom_eq (f : ℕ → ℕ) (s m : ℕ) :
   | zero => simp [sumFrom]
   | succ m ih => rw [sumFrom, ih, sum_range_succ]
 
-private def sumBlocks (f : ℕ → ℕ) : ℕ → ℕ
+def sumBlocks (f : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | b+1 => sumBlocks f b + sumFrom f (32*b) 32
 
@@ -25,8 +29,8 @@ private theorem sumBlocks_eq (f : ℕ → ℕ) (b : ℕ) :
 
 /-- In base 4096 the coefficient of degree d counts the vertices at level d. -/
 def histogram (m : ℕ) (level : ℕ → ℕ) : ℕ :=
-  let f i := 4096 ^ level i
-  sumBlocks f (m/32) + sumFrom f (32*(m/32)) (m%32)
+  sumBlocks (fun i => 4096 ^ level i) (m/32) +
+    sumFrom (fun i => 4096 ^ level i) (32*(m/32)) (m%32)
 
 /-- Truncate above degree y, then sum the remaining base-4096 digits modulo 4095. -/
 def prefixCount (hist y : ℕ) := hist % (4096^(y+1)) % 4095

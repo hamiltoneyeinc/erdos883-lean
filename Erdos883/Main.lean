@@ -1,9 +1,13 @@
-import Erdos883.Defs
-import Erdos883.SmallRange
-import Erdos883.MidRange
-import Erdos883.AnalyticMid
-import Erdos883.AnalyticTail
-import Erdos883.Part2
+module
+
+public import Erdos883.Defs
+public import Erdos883.SmallRange
+public import Erdos883.MidRange
+public import Erdos883.AnalyticMid
+public import Erdos883.AnalyticTail
+public import Erdos883.Part2
+
+@[expose] public section
 
 /-!
 # Erdős Problem #883 (`JSP-000734`) — Complete Resolution (Parts (i) and (ii))

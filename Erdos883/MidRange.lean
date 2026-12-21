@@ -1,6 +1,10 @@
-import Erdos883.PeriodBound
-import Erdos883.OrderedHall
-import Erdos883.MidRangeChecks
+module
+
+public import Erdos883.PeriodBound
+public import Erdos883.OrderedHall
+public import Erdos883.MidRangeChecks
+
+public section
 
 namespace Erdos883
 namespace MidRange

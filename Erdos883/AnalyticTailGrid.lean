@@ -1,4 +1,8 @@
-import Erdos883.AnalyticTailClasses
+module
+
+public import Erdos883.AnalyticTailClasses
+
+@[expose] public section
 
 /-! Each upper endpoint bounds every count in its cell. The lower endpoint
 sets the required count for the even and all-connector tests. -/

@@ -1,4 +1,8 @@
-import Erdos883.AnalyticMidCommon
+module
+
+public import Erdos883.AnalyticMidCommon
+
+@[expose] public section
 
 namespace Erdos883.AnalyticMid
 open Finset

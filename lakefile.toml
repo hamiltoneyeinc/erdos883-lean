@@ -1,11 +1,20 @@
 name = "erdos883"
 version = "0.1.0"
-defaultTargets = ["Erdos883"]
+defaultTargets = ["Challenge", "Solution", "Audit", "Erdos883"]
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.33.1"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Erdos883"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Audit"

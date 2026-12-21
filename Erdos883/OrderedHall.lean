@@ -1,10 +1,14 @@
-import Erdos883.Defs
-import Mathlib.Combinatorics.Hall.Finite
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.ENat.Lattice
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Tactic
+module
+
+public import Erdos883.Defs
+public import Mathlib.Combinatorics.Hall.Finite
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.ENat.Lattice
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-! Ordered Hall certificates for odd cycles in the coprime graph. -/
 
@@ -514,7 +518,7 @@ theorem odd_cycle_of_exact_rank {n l : ℕ} (hn : 6 ≤ n) (hl : 1 ≤ l) (hlm :
 noncomputable def N_A (n : ℕ) (w : ℕ → ℝ) (t : ℝ) : ℕ :=
   ((odds n).filter (fun x => w x ≤ t)).card
 
-private noncomputable def cutoff (q y : ℕ) := Real.sqrt ((y : ℝ) / (q : ℝ))
+noncomputable def cutoff (q y : ℕ) := Real.sqrt ((y : ℝ) / (q : ℝ))
 
 noncomputable def Ntilde (n : ℕ) (w : ℕ → ℝ) (y : ℕ) : ℕ :=
   N_A n w (cutoff (n/2) y)

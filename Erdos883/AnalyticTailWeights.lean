@@ -1,5 +1,9 @@
-import Erdos883.PeriodBound
-import Erdos883.OrderedHall
+module
+
+public import Erdos883.PeriodBound
+public import Erdos883.OrderedHall
+
+@[expose] public section
 
 /-! The first eight odd primes and a comparison at 29 control the Legendre
 error for every subsequent prime-factor count. -/
@@ -9,6 +13,30 @@ open Finset
 
 private def firstEight : Finset ℕ := {3, 5, 7, 11, 13, 17, 19, 23}
 
+private theorem real_prod_le_one {s : Finset ℕ} {f : ℕ → ℝ}
+    (h0 : ∀ p ∈ s, 0 ≤ f p) (h1 : ∀ p ∈ s, f p ≤ 1) : ∏ p ∈ s, f p ≤ 1 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a t ha ih =>
+    rw [prod_insert ha]
+    have ha0 := h0 a (mem_insert_self a t)
+    have ha1 := h1 a (mem_insert_self a t)
+    have ht0 : 0 ≤ ∏ p ∈ t, f p := prod_nonneg fun p hp => h0 p (mem_insert_of_mem hp)
+    have ht1 : ∏ p ∈ t, f p ≤ 1 := ih (fun p hp => h0 p (mem_insert_of_mem hp)) (fun p hp => h1 p (mem_insert_of_mem hp))
+    nlinarith
+
+private theorem real_one_le_prod {s : Finset ℕ} {f : ℕ → ℝ}
+    (h1 : ∀ p ∈ s, 1 ≤ f p) : 1 ≤ ∏ p ∈ s, f p := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a t ha ih =>
+    rw [prod_insert ha]
+    have ha1 := h1 a (mem_insert_self a t)
+    have ht1 : 1 ≤ ∏ p ∈ t, f p := ih fun p hp => h1 p (mem_insert_of_mem hp)
+    nlinarith
+
 /-- Normalize at 29. Missing smaller primes and additional larger primes
 both increase the normalized product. -/
 private theorem compare_product {v : ℕ} (ho : Odd v) (f : ℕ → ℝ)
@@ -17,21 +45,31 @@ private theorem compare_product {v : ℕ} (ho : Odd v) (f : ℕ → ℝ)
     ∏ p ∈ firstEight, f p ≤ ∏ p ∈ v.primeFactors, f p := by
   have hb : ∀ p ∈ firstEight, 2 ≤ p := by decide
   have hlist : ∀ i : Fin 29, i.val.Prime → i.val ≠ 2 → i.val ∈ firstEight := by decide
-  calc
-    _ ≤ ∏ p ∈ firstEight ∩ v.primeFactors, f p :=
-      prod_le_prod_of_subset_of_le_one inter_subset_left
-        (fun p hp => hpos p (hb p hp)) (fun p hp _ => hsmall p hp)
-    _ ≤ _ := by
-      apply prod_le_prod_of_subset_of_one_le inter_subset_right
-      · intro p hp
-        exact hpos p (Nat.prime_of_mem_primeFactors (mem_inter.mp hp).2).two_le
-      · intro p hp hi
-        apply hlarge
-        by_contra! h
-        have hne : p ≠ 2 := by
-          rintro rfl
-          exact ho.not_two_dvd_nat (Nat.dvd_of_mem_primeFactors hp)
-        exact hi (mem_inter.mpr ⟨hlist ⟨p,h⟩ (Nat.prime_of_mem_primeFactors hp) hne,hp⟩)
+  have h1 : ∏ p ∈ firstEight, f p ≤ ∏ p ∈ firstEight ∩ v.primeFactors, f p := by
+    rw [← prod_sdiff (inter_subset_left : firstEight ∩ v.primeFactors ⊆ firstEight)]
+    have hle1 : ∏ p ∈ firstEight \ (firstEight ∩ v.primeFactors), f p ≤ 1 :=
+      real_prod_le_one
+        (fun p hp => hpos p (hb p (mem_sdiff.mp hp).1))
+        (fun p hp => hsmall p (mem_sdiff.mp hp).1)
+    have hnonneg : 0 ≤ ∏ p ∈ firstEight ∩ v.primeFactors, f p :=
+      prod_nonneg fun p hp => hpos p (hb p (mem_inter.mp hp).1)
+    nlinarith
+  have h2 : ∏ p ∈ firstEight ∩ v.primeFactors, f p ≤ ∏ p ∈ v.primeFactors, f p := by
+    rw [← prod_sdiff (inter_subset_right : firstEight ∩ v.primeFactors ⊆ v.primeFactors)]
+    have hge1 : 1 ≤ ∏ p ∈ v.primeFactors \ (firstEight ∩ v.primeFactors), f p := by
+      apply real_one_le_prod
+      intro p hp
+      obtain ⟨hpv, hi⟩ := mem_sdiff.mp hp
+      apply hlarge
+      by_contra! h
+      have hne : p ≠ 2 := by
+        rintro rfl
+        exact ho.not_two_dvd_nat (Nat.dvd_of_mem_primeFactors hpv)
+      exact hi (mem_inter.mpr ⟨hlist ⟨p, h⟩ (Nat.prime_of_mem_primeFactors hpv) hne, hpv⟩)
+    have hnonneg : 0 ≤ ∏ p ∈ firstEight ∩ v.primeFactors, f p :=
+      prod_nonneg fun p hp => hpos p (Nat.prime_of_mem_primeFactors (mem_inter.mp hp).2).two_le
+    nlinarith
+  exact h1.trans h2
 
 private theorem primorial_bounds {v : ℕ} (hv : 0 < v) (ho : Odd v) :
     111546435 / (29:ℝ)^8 ≤ v / (29:ℝ)^v.primeFactors.card ∧

@@ -1,1 +1,3 @@
-import Erdos883.Main
+module
+
+public import Erdos883.Main

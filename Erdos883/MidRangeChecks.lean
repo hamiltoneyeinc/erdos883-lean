@@ -1,5 +1,9 @@
-import Erdos883.MidRangeWeights
-import Erdos883.MidRangeHistogram
+module
+
+public import Erdos883.MidRangeWeights
+public import Erdos883.MidRangeHistogram
+
+@[expose] public section
 
 namespace Erdos883.MidRange
 

@@ -1,5 +1,9 @@
-import Erdos883.PeriodBound
-import Erdos883.OrderedHall
+module
+
+public import Erdos883.PeriodBound
+public import Erdos883.OrderedHall
+
+@[expose] public section
 
 namespace Erdos883.AnalyticMid
 open Finset

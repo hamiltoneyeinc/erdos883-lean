@@ -1,5 +1,9 @@
-import Erdos883.PeriodBound
-import Erdos883.OrderedHall
+module
+
+public import Erdos883.PeriodBound
+public import Erdos883.OrderedHall
+
+@[expose] public section
 
 /-! Expand a finite Euler product over squarefree divisors. Each divisor has
 at most floor(n/d) positive multiples, with no rounding error in the upper bound. -/

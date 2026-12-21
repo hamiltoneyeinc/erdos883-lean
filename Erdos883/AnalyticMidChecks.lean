@@ -1,4 +1,8 @@
-import Erdos883.AnalyticMidGrid
+module
+
+public import Erdos883.AnalyticMidGrid
+
+@[expose] public section
 
 namespace Erdos883.AnalyticMid
 

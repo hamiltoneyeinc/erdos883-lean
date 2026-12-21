@@ -1,6 +1,10 @@
-import Erdos883.Legendre
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Order.Filter.AtTopBot.Ring
+module
+
+public import Erdos883.Legendre
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Order.Filter.AtTopBot.Ring
+
+public section
 
 /-!
 # Erdős Problem 883 — Part (ii) (Sárközy [Sa99])
@@ -17,6 +21,28 @@ open scoped BigOperators
 open Filter
 
 namespace Erdos883
+
+private lemma real_prod_le_prod {ι : Type*} {s : Finset ι} {f g : ι → ℝ}
+    (hf : ∀ i ∈ s, 0 ≤ f i) (hfg : ∀ i ∈ s, f i ≤ g i) :
+    ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.prod_insert ha]
+    have hfa : 0 ≤ f a := hf a (Finset.mem_insert_self a s)
+    have hfga : f a ≤ g a := hfg a (Finset.mem_insert_self a s)
+    have hfs : 0 ≤ ∏ i ∈ s, f i :=
+      Finset.prod_nonneg fun i hi => hf i (Finset.mem_insert_of_mem hi)
+    have ihs : ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i :=
+      ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
+         (fun i hi => hfg i (Finset.mem_insert_of_mem hi))
+    exact mul_le_mul hfga ihs hfs (hfa.trans hfga)
+
+private lemma real_one_le_prod {ι : Type*} {s : Finset ι} {f : ι → ℝ}
+    (hf : ∀ i ∈ s, 1 ≤ f i) : 1 ≤ ∏ i ∈ s, f i := by
+  have h := real_prod_le_prod (s := s) (f := fun _ => (1 : ℝ)) (g := f) (fun _ _ => by norm_num) hf
+  simpa using h
 
 /-! ## 1. Minimum-Degree Kővári–Sós–Turán & Graph Copy Construction -/
 
@@ -167,7 +193,7 @@ lemma two_pow_omega_le {k : ℕ} (hk : 1 ≤ k) {m : ℕ} (hm : 0 < m) :
       calc ((2 : ℝ) ^ S_big.card) ^ k = ((2 : ℝ) ^ k) ^ S_big.card := by rw [← pow_mul, mul_comm, pow_mul]
         _ = ∏ _p ∈ S_big, ((2 : ℝ) ^ k) := by rw [Finset.prod_const]
         _ ≤ ∏ p ∈ S_big, (p : ℝ) := by
-            apply Finset.prod_le_prod (fun _ _ => by positivity)
+            apply real_prod_le_prod (fun _ _ => by positivity)
             intro p hp
             have hge : 2 ^ k ≤ p := Nat.le_of_not_lt (Finset.mem_filter.mp hp).2
             exact_mod_cast hge
@@ -232,7 +258,7 @@ lemma rho_ge_const_rpow {k : ℕ} (hk : 1 ≤ k) :
       have h1 : ∏ p ∈ S_big, (1 - 1 / (p : ℝ))⁻¹ ≤ (2 : ℝ) ^ S_big.card := by
         calc ∏ p ∈ S_big, (1 - 1 / (p : ℝ))⁻¹
             ≤ ∏ _p ∈ S_big, (2 : ℝ) :=
-              Finset.prod_le_prod (fun p hp => by
+              real_prod_le_prod (fun p hp => by
                 have hpr := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
                 have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hpr.two_le
                 exact inv_nonneg.mpr (by rw [sub_nonneg, div_le_one (by positivity)]; linarith)) hterm
@@ -249,7 +275,7 @@ lemma rho_ge_const_rpow {k : ℕ} (hk : 1 ≤ k) :
         calc ((2 : ℝ) ^ S_big.card) ^ k = ((2 : ℝ) ^ k) ^ S_big.card := by rw [← pow_mul, mul_comm, pow_mul]
           _ = ∏ _p ∈ S_big, ((2 : ℝ) ^ k) := by rw [Finset.prod_const]
           _ ≤ ∏ p ∈ S_big, (p : ℝ) := by
-              apply Finset.prod_le_prod (fun _ _ => by positivity)
+              apply real_prod_le_prod (fun _ _ => by positivity)
               intro p hp
               have hge : 2 ^ k ≤ p := Nat.le_of_not_lt (Finset.mem_filter.mp hp).2
               exact_mod_cast hge
@@ -566,7 +592,7 @@ private lemma prod_primesIco_le_of_prodUb {k lo hi scale bound : ℕ} (hs : 0 < 
     rw [← Finset.prod_sdiff (primesIco_subset_toFinset lo hi)]
     have hge1 : 1 ≤ ∏ p ∈ (primesInIcoList lo hi).toFinset \ ((Finset.Ico lo hi).filter Nat.Prime),
         (1 + ((1 - 1 / (p : ℝ))⁻¹ ^ k - 1) / (p : ℝ)) := by
-      apply Finset.one_le_prod
+      apply real_one_le_prod
       intro p hp
       have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
         exact_mod_cast hps p (List.mem_toFinset.mp (Finset.mem_sdiff.mp hp).1)
@@ -926,7 +952,7 @@ theorem rankin_moment_bound {B : Finset ℕ} (hB_prime : ∀ p ∈ B, Nat.Prime 
     have hsm_le : ∏ p ∈ P_n_sm, (1 + g p / (p : ℝ)) ≤ ∏ p ∈ P_small, (1 + g p / (p : ℝ)) := by
       rw [← Finset.prod_sdiff hsm_sub]
       have hge1 : 1 ≤ ∏ p ∈ P_small \ P_n_sm, (1 + g p / (p : ℝ)) := by
-        apply Finset.one_le_prod
+        apply real_one_le_prod
         intro p hp
         have hpr := (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2.1
         have := hg_nonneg p hpr
@@ -943,7 +969,7 @@ theorem rankin_moment_bound {B : Finset ℕ} (hB_prime : ∀ p ∈ B, Nat.Prime 
     have hbg_le : ∏ p ∈ P_n_bg, (1 + g p / (p : ℝ)) ≤ (1 - C / ((M : ℝ) - 1))⁻¹ := by
       have h1 : ∏ p ∈ P_n_bg, (1 + g p / (p : ℝ)) ≤
           ∏ p ∈ P_n_bg, Real.exp (C / (((p : ℝ) - 1) * (p : ℝ))) := by
-        apply Finset.prod_le_prod
+        apply real_prod_le_prod
         · intro p hp
           have hpr := (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2.1
           have := hg_nonneg p hpr
@@ -1025,7 +1051,7 @@ theorem rankin_moment_bound {B : Finset ℕ} (hB_prime : ∀ p ∈ B, Nat.Prime 
         ∏ p ∈ P_small, (1 + g p / Real.sqrt (p : ℝ)) := by
       rw [← Finset.prod_sdiff hsm_sub]
       have hge1 : 1 ≤ ∏ p ∈ P_small \ P_n_sm, (1 + g p / Real.sqrt (p : ℝ)) := by
-        apply Finset.one_le_prod
+        apply real_one_le_prod
         intro p hp
         have hpr := (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2.1
         have := hg_nonneg p hpr
@@ -1043,7 +1069,7 @@ theorem rankin_moment_bound {B : Finset ℕ} (hB_prime : ∀ p ∈ B, Nat.Prime 
         Real.exp (3 * C / Real.sqrt ((M : ℝ) - 1)) := by
       have h1 : ∏ p ∈ P_n_bg, (1 + g p / Real.sqrt (p : ℝ)) ≤
           ∏ p ∈ P_n_bg, Real.exp (C / (((p : ℝ) - 1) * Real.sqrt (p : ℝ))) := by
-        apply Finset.prod_le_prod
+        apply real_prod_le_prod
         · intro p hp
           have hpr := (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2.1
           have := hg_nonneg p hpr
@@ -1197,7 +1223,7 @@ lemma rankin_C6_k8 :
             (1 + ((1 - 1 / (p : ℝ))⁻¹ ^ 8 - 1) / (p : ℝ))) * (11 / 10 : ℝ) * (n : ℝ)) +
         t ^ 8 * (E0 * Real.sqrt (n : ℝ)) := by
       refine le_trans (le_of_eq ?_) hb
-      congr 2; ext x; simp
+      congr 2
     linarith
   · push Not at ht1
     have hcard : (((Finset.Icc 1 n).filter fun x => (¬ 2 ∣ x ∧ ¬ 3 ∣ x) ∧ rho x ≤ t).card : ℝ) ≤ (n : ℝ) := by
@@ -1268,7 +1294,7 @@ lemma rankin_C30_k12 :
           (1 + ((1 - 1 / (p : ℝ))⁻¹ ^ 12 - 1) / (p : ℝ))) * (99 / 86 : ℝ) * (n : ℝ)) +
       (3 / 4 : ℝ) ^ 12 * (E0 * Real.sqrt (n : ℝ)) := by
     refine le_trans (le_of_eq ?_) hb
-    congr 2; ext x; simp
+    congr 2
   linarith
 
 /-- Odd integers with `rho x ≤ 9/20`: `≤ (32/1000) * n + E * √n`. -/
@@ -1329,7 +1355,7 @@ lemma rankin_odd_k8 :
           (1 + ((1 - 1 / (p : ℝ))⁻¹ ^ 8 - 1) / (p : ℝ))) * (11 / 10 : ℝ) * (n : ℝ)) +
       (9 / 20 : ℝ) ^ 8 * (E0 * Real.sqrt (n : ℝ)) := by
     refine le_trans (le_of_eq ?_) hb
-    congr 2; ext x; simp
+    congr 2
   linarith
 
 /-- Divisible-by-5 piece of `C_6(n)` with `rho x ≤ 3/4`: `≤ (5/100) * n + 20000`. -/
