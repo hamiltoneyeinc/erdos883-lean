@@ -1,5 +1,7 @@
 # Erdős Problem #883 (`JSP-000734`) — Complete Lean 4 Formalization
 
+**Author:** Christopher Hamilton ([ORCID 0009-0007-5367-8615](https://orcid.org/0009-0007-5367-8615)) | **Zenodo DOI:** [10.5281/zenodo.24760128](https://doi.org/10.5281/zenodo.24760128)
+
 Complete, unconditional, axiom-clean Lean 4 formalization of **both** questions of **Erdős Problem #883** ([erdosproblems.com/883](https://www.erdosproblems.com/883), Justin Sun Prize catalog entry [`JSP-000734`](https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0701-0800.md#JSP-000734)):
 
 1. **Part (i) (`Erdos883.erdos_883.parts.i`):** For every `n : ℕ`, every subset `A ⊆ {1, ..., n}` with `|A| > ⌊n/2⌋ + ⌊n/3⌋ - ⌊n/6⌋`, and every odd `l` with `3 ≤ l ≤ ⌊n/3⌋ + 1`, the coprime graph `coprimeGraph.induce A` contains a simple cycle of length `l`.
